@@ -30,35 +30,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: PNPM setup
-        uses: pnpm/action-setup@v3
-
-      - name: Deno Setup
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: pnpm
+          node-version: 26
 
-      - name: Install Dependencies
-        run: pnpm install --no-frozen-lockfile
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version: "24"
+          cache: true
 
       - name: Install Playwright
-        run: pnpm exec playwright install
+        run: vpx playwright install
 
       - name: Lint
-        run: pnpm lint
+        run: vpr lint
 
       - name: Build
-        run: pnpm build
+        run: vpr build
 
-      - name: ViTest
-        run: pnpm test
-      
+      - name: Test
+        run: vpr test
+
       - name: Upload coverage report on to coveralls.io...
         uses: coverallsapp/github-action@master
         with:

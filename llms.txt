@@ -1,18 +1,18 @@
 # PositionObserver
 
-> Lightweight TypeScript utility that replaces `scroll`/`resize` listeners. Built on `IntersectionObserver` + `requestAnimationFrame` to asynchronously observe changes in a target element's position.
+> Lightweight TypeScript utility that replaces `scroll`/`resize` listeners. Built on `IntersectionObserver` and `requestAnimationFrame` to asynchronously observe changes in an element's position.
 
-- Repo: https://github.com/thednp/position-observer
+- Repository: https://github.com/thednp/position-observer
 - Package: `@thednp/position-observer` — https://www.npmjs.com/package/@thednp/position-observer
-- Version: 1.1.5
+- Version: 1.2.0
 - License: MIT
-- Homepage/Docs: https://thednp.github.io/position-observer/
+- Documentation/demo: https://thednp.github.io/position-observer/
 
 ## Description
 
-PositionObserver provides a `PositionObserver` class (API modeled after `IntersectionObserver`/`ResizeObserver`) that notifies you when an observed element's `top`/`left` changes or when the configured root's `clientWidth`/`clientHeight` changes. Internally it uses a one-shot `IntersectionObserver` (root = `document`) per target per frame + a `requestAnimationFrame` loop — no `scroll`/`resize` events.
+PositionObserver notifies a callback when an observed element's viewport-relative `top`/`left` changes or when the configured root's `clientWidth`/`clientHeight` changes. It uses a one-shot `IntersectionObserver` per target per frame inside a `requestAnimationFrame` loop rather than `scroll` or `resize` listeners.
 
-Use cases: tooltips, popovers, floating UI, scroll-spy, canvas overlays connecting elements, any UI that needs to reposition on scroll/resize without jank.
+Use cases include tooltips, popovers, floating UI, scroll-spy, and interfaces that must reposition on scroll or resize. The current `root.contains(target)` guard means the root must be an ancestor of each target; non-ancestor canvas overlays are the subject of Issue #7.
 
 ## Installation
 
@@ -20,108 +20,129 @@ Use cases: tooltips, popovers, floating UI, scroll-spy, canvas overlays connecti
 npm i @thednp/position-observer
 # or pnpm add @thednp/position-observer
 # or bun add @thednp/position-observer
-# or deno add npm:@thednp/position-observer
-# or deno add jsr:@thednp/position-observer
-# or npx jsr add @thednp/position-observer
+# or vp add @thednp/position-observer
 ```
 
-Deno (JSR) — import raw TS directly:
+Import from npm in an application or bundler:
 
 ```ts
-import PositionObserver from "jsr:@thednp/position-observer";
+import PositionObserver from "@thednp/position-observer";
 ```
 
-NPM / bundler import:
-
-```ts
-import PositionObserver from '@thednp/position-observer';
-```
+Deno/JSR project configuration and publishing were removed in v1.2.0. Do not use the outdated `jsr:@thednp/position-observer` import examples from releases before v1.2.0.
 
 ## Usage
 
 ```ts
-import PositionObserver from '@thednp/position-observer';
+import PositionObserver from "@thednp/position-observer";
 
-const target = document.getElementById('myElement')!;
+const target = document.getElementById("myElement")!;
 
-const observer = new PositionObserver((entries, obs) => {
-  for (const entry of entries) {
-    if (entry.isIntersecting) {
-      // entry.boundingClientRect, entry.target, etc.
-      console.log(entry.boundingClientRect.top, entry.boundingClientRect.left);
+const observer = new PositionObserver(
+  (entries, currentObserver) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        console.log(entry.boundingClientRect.top, entry.boundingClientRect.left);
+      }
     }
-  }
-}, {
-  root: document.getElementById('myModal') ?? document.documentElement, // defaults to document.documentElement
-  rootMargin: '0px',
-  threshold: 0,
-});
+  },
+  {
+    root: document.getElementById("myModal") ?? document.documentElement,
+    rootMargin: "0px",
+    threshold: 0,
+  },
+);
 
 observer.observe(target);
 
-// later
 observer.getEntry(target); // IntersectionObserverEntry | undefined
 observer.unobserve(target);
+observer.observe(target); // Resume observation
 observer.disconnect();
 ```
 
-Demo: `demo/index.html` + `demo/script.js`
+Demo: `demo/index.html` and `demo/script.js`.
 
 ## API
 
 ### `new PositionObserver(callback, options?)`
 
-- `callback: (entries: IntersectionObserverEntry[], observer: PositionObserver) => void` — required. Called when position changes.
-- `options.root?: Element` — PositionObserver root. Defaults to `document.documentElement`. **Not** the `IntersectionObserver` root (which is always `document`). Tracks `clientWidth`/`clientHeight` changes. When observing inside a scrollable container, set that container as `root`. Must be an `Element` (not `Document`).
-- `options.rootMargin?: string` — passed to internal `IntersectionObserver` only (e.g. `"10px 20px"`).
-- `options.threshold?: number | number[]` — passed to internal `IntersectionObserver` only.
+- `callback: (entries: IntersectionObserverEntry[], observer: PositionObserver) => void` — required; invoked with changed entries.
+- `options.root?: Element` — PositionObserver root, defaulting to `document.documentElement`. Tracks root `clientWidth`/`clientHeight`. It is not the internal IntersectionObserver root, which is always the document. The current implementation requires this root to contain observed targets.
+- `options.rootMargin?: string` — forwarded only to the internal IntersectionObserver.
+- `options.threshold?: number | number[]` — forwarded only to the internal IntersectionObserver.
 
-Throws `PositionObserver Error: <callback> is not a function.` if callback invalid.
+Throws `PositionObserver Error: <callback> is not a function.` for an invalid callback.
 
-### `observer.observe(target: Element)`
+### `observer.observe(target: Element): void`
 
-Validates `target` is an `Element` (throws `PositionObserver Error: ... is not an instance of Element.` otherwise). No-ops if target is not connected / not contained by `root` (guard at `src/index.ts:85` uses `root.contains(target)`). Creates initial entry via `IntersectionObserver`, stores in `observer.entries`, starts rAF loop if not running. Duplicate observes are ignored.
+Validates `target`, then no-ops unless `root.contains(target)`. Creates an initial IntersectionObserver entry, stores it in `observer.entries`, and starts the animation-frame loop if needed. Duplicate observations do not create duplicate entries. Throws for non-Element inputs.
 
-### `observer.unobserve(target: Element)`
+### `observer.unobserve(target: Element): void`
 
-Removes target from `entries`.
+Removes `target` from `entries`.
 
 ### `observer.getEntry(target: Element): IntersectionObserverEntry | undefined`
 
-Returns stored entry.
+Returns the latest stored entry for `target`.
 
-### `observer.disconnect()`
+### `observer.disconnect(): void`
 
-Cancels rAF, clears `entries`.
+Cancels the animation frame, clears all entries, and resets the tick id.
 
 ### `observer.entries: Map<Element, IntersectionObserverEntry>`
 
-Public map of current entries.
+Public map of observed elements to their latest entries.
 
 ### `PositionObserver.version: string`
 
-Current package version.
+Current package version, read from `package.json`.
 
 ## How It Works
 
-1. `observe()` validates and creates a one-shot `IntersectionObserver` (`src/index.ts:179` `_n`) to get the first `IntersectionObserverEntry`.
-2. `_rc()` (`src/index.ts:115`) runs via `requestAnimationFrame`: for each entry checks `target.isConnected`, re-creates entry via `_n()`, filters by `isIntersecting` and by `oldRect.top/left` vs new `top/left` or `root.clientWidth/clientHeight` change (`src/index.ts:142`), collects `updates`, invokes callback, loops.
-3. `rootMargin`/`threshold` only affect the `isIntersecting` gate, not position diff.
+1. `observe()` (`src/index.ts:148`) validates the target and obtains an initial entry through `_n()` (`src/index.ts:251`).
+2. `_rc()` (`src/index.ts:188`) runs through `requestAnimationFrame`, skips disconnected targets, and requests fresh one-shot IntersectionObserver entries.
+3. Entries are included when `isIntersecting` and when `top`/`left` or the root dimensions changed (`src/index.ts:211`).
+4. `rootMargin` and `threshold` affect only intersection visibility, not position comparisons.
+
+## Development
+
+This repository uses Vite+ (`vp`, `vpr`, `vpx`) for its toolchain:
+
+```sh
+vp install
+vpx playwright install
+vpr dev                 # Demo on port 8577
+vp check                # Format, lint, and type checks
+vpr test                # Headless Chromium tests with Istanbul coverage
+vpr test:ui             # Interactive browser test UI
+vpr build               # vp pack -> dist/
+vpr build:all           # Library and documentation builds
+```
+
+- Source: `src/index.ts` — one class, fully typed and JSDoc-documented.
+- Build: Vite+ pack (`vite.config.ts:44`), emitting ESM, `.d.ts`, and source maps.
+- Tests: Vitest 5 through Vite+, Playwright Chromium, Istanbul coverage (`vite.config.ts:8`).
+- Lint/format: Vite+ Oxlint/Oxfmt; `vp check` must pass without warnings.
+- Dependencies: Vite+ package management with pnpm workspace catalogs (`pnpm-workspace.yaml`).
+- Runtime dependencies: none.
+- Deno, standalone tsdown, and standalone Vitest configuration files were removed in v1.2.0.
 
 ## Notes for LLMs / Agents
 
-- ESM only (`"type": "module"`). Build with `tsdown` (`tsdown.config.ts`), output `dist/index.js` + `dist/index.d.mts`. Exports at `package.json:11`.
-- Runtime dep: `@thednp/shorty` (`isElement`, `isFunction`). `tsdown` `neverBundle`.
-- Strict TypeScript (`tsconfig.json:13` — `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`).
-- Lint `deno lint src`, format `deno fmt src`, typecheck `tsc --noEmit`.
-- Tests are browser-only: `vitest` + `@vitest/browser-playwright` (Chromium). See `test/index.test.ts`, `test/getMarkup.ts`, `test/styleTip.ts`. Run `pnpm test` (headless) or `pnpm test-ui`.
-- Known nuance: `observe()` guards with `root.contains(target)` (`O(n)`) while hot loop uses `target.isConnected` (`O(1)`). Issue #7 requests `root` not needing to be ancestor (e.g. canvas overlay). Supporting that requires switching to `isConnected` + relative position diff (`targetRect - rootRect`). See `AGENTS.md` Gotchas.
-- Do not spread `IntersectionObserverEntry` (not spreadable). Use `entry.boundingClientRect` from `getEntry()` to avoid extra `getBoundingClientRect()` calls.
+- ESM only. Package exports (`package.json:35`) must remain aligned with `vite.config.ts` pack entries.
+- Do not spread `IntersectionObserverEntry`; it is an interface instance. Use `observer.getEntry(target)?.boundingClientRect` to avoid redundant `getBoundingClientRect()` calls.
+- Intentional fire-and-forget promises are prefixed with `void` (`src/index.ts:158` and `src/index.ts:204`).
+- The `_rc()` queue resolves before all asynchronous entry promises settle; review `src/index.ts:196-240` before changing callback batching.
+- Issue #7 requires both relaxing the ancestor guard and defining relative-position semantics; changing only `contains` to `isConnected` does not suppress callbacks when root and target scroll together.
+- See `AGENTS.md` for repository conventions and `CHANGELOG.md` for release history.
 
 ## Links
 
 - README: `README.md`
-- Source: `src/index.ts` (single class, ~213 lines)
-- Build config: `tsdown.config.ts`, `tsconfig.json`, `vitest.config.ts`
+- Agent guide: `AGENTS.md`
+- Changelog: `CHANGELOG.md`
+- Source: `src/index.ts`
+- Vite+ configuration: `vite.config.ts`
 - Tests: `test/index.test.ts`
 - Issue #7: https://github.com/thednp/position-observer/issues/7

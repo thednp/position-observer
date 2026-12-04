@@ -7,7 +7,13 @@ const tipClassPositions = {
   right: "end",
 };
 
-type Tooltip = { element: HTMLElement, tooltip: HTMLElement, container: HTMLElement, arrow: HTMLElement, _observer: PositionObserver }
+type Tooltip = {
+  element: HTMLElement;
+  tooltip: HTMLElement;
+  container: HTMLElement;
+  arrow: HTMLElement;
+  _observer: PositionObserver;
+};
 
 /**
  * Style popovers and tooltips.
@@ -28,17 +34,17 @@ const styleTip = <T extends Tooltip>(self: T) => {
     left: "",
     right: "",
     bottom: "",
-  })
+  });
   const isPopover = false;
   const { offsetWidth: tipWidth, offsetHeight: tipHeight } = tooltip;
-  const { clientWidth: htmlcw, clientHeight: htmlch, offsetWidth: htmlow } =
-    document.documentElement;
-  let placement = 'top';
-  const { clientWidth: parentCWidth, offsetWidth: parentOWidth } =
-    container;
-  const parentPosition = getComputedStyle(
-    container,
-  )["position"];
+  const {
+    clientWidth: htmlcw,
+    clientHeight: htmlch,
+    offsetWidth: htmlow,
+  } = document.documentElement;
+  let placement = "top";
+  const { clientWidth: parentCWidth, offsetWidth: parentOWidth } = container;
+  const parentPosition = getComputedStyle(container)["position"];
   const fixedParent = parentPosition === "fixed";
   const scrollbarWidth = fixedParent
     ? Math.abs(parentCWidth - parentOWidth)
@@ -79,11 +85,9 @@ const styleTip = <T extends Tooltip>(self: T) => {
 
   // check placement
   let topExceed = elemRectTop - tipHeight - arrowHeight < 0;
-  let bottomExceed =
-    elemRectTop + tipHeight + elemHeight + arrowHeight >= htmlch;
+  let bottomExceed = elemRectTop + tipHeight + elemHeight + arrowHeight >= htmlch;
   let leftExceed = elemRectLeft - tipWidth - arrowWidth < leftBoundry;
-  let rightExceed =
-    elemRectLeft + tipWidth + elemWidth + arrowWidth >= rightBoundry;
+  let rightExceed = elemRectLeft + tipWidth + elemWidth + arrowWidth >= rightBoundry;
 
   const horizontals = ["left", "right"];
   const verticals = ["top", "bottom"];
@@ -103,17 +107,16 @@ const styleTip = <T extends Tooltip>(self: T) => {
 
   // first remove side positions if both left and right limits are exceeded
   // we usually fall back to top|bottom
-  placement = horizontals.includes(placement) && leftExceed && rightExceed
-    ? "top"
-    : placement;
+  placement = horizontals.includes(placement) && leftExceed && rightExceed ? "top" : placement;
   // recompute placement
   placement = placement === "top" && topExceed ? "bottom" : placement;
   placement = placement === "bottom" && bottomExceed ? "top" : placement;
   placement = placement === "left" && leftExceed ? "right" : placement;
-  placement = placement === "right" && rightExceed
-    ? "left"
-    // istanbul ignore next @preserve
-    : placement;
+  placement =
+    placement === "right" && rightExceed
+      ? "left"
+      : // istanbul ignore next @preserve
+        placement;
 
   // update tooltip/popover class
   if (!tooltip.className.includes(placement)) {

@@ -1,7 +1,6 @@
-//#region package.json
-var version = "1.1.6";
-//#endregion
-//#region src/index.ts
+// package.json
+var version = "1.2.0";
+// src/index.ts
 /** Error prefix for all thrown errors. */
 const errorString = "PositionObserver Error";
 /** Package version from `package.json`. */
@@ -68,7 +67,7 @@ var PositionObserver = class {
 	* @throws Error if `callback` is not a function
 	*/
 	constructor(callback, options) {
-		if (typeof callback !== "function") throw new Error(`${errorString}: ${callback} is not a function.`);
+		if (typeof callback !== "function") throw new Error(`${errorString}: ${String(callback)} is not a function.`);
 		this.entries = /* @__PURE__ */ new Map();
 		this._c = callback;
 		this._t = 0;
@@ -89,7 +88,7 @@ var PositionObserver = class {
 	* @returns void
 	*/
 	observe = (target) => {
-		if (!(target instanceof Element)) throw new Error(`${errorString}: ${target} is not an instance of Element.`);
+		if (!(target instanceof Element)) throw new Error(`${errorString}: ${String(target)} is not an instance of Element.`);
 		/* istanbul ignore else @preserve - a guard must be set */
 		if (!this._r.contains(target)) return;
 		this._n(target).then((ioEntry) => {
@@ -188,7 +187,6 @@ var PositionObserver = class {
 		this._t = 0;
 	};
 };
-//#endregion
 export { PositionObserver as default };
 
 //# sourceMappingURL=index.js.map

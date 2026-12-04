@@ -4,145 +4,153 @@ Guide for AI coding agents working in this repository.
 
 ## Project
 
-**PositionObserver** (`@thednp/position-observer`) — lightweight TypeScript utility that replaces `scroll`/`resize` listeners. Built on `IntersectionObserver` + `requestAnimationFrame` to asynchronously observe changes in a target element's `top`/`left` position and its root's `clientWidth`/`clientHeight`.
+**PositionObserver** (`@thednp/position-observer`) is a lightweight TypeScript utility that replaces `scroll`/`resize` listeners. Built on `IntersectionObserver` and `requestAnimationFrame`, it asynchronously observes changes in a target element's viewport-relative `top`/`left` position and its root's `clientWidth`/`clientHeight`.
 
-- Repo: `thednp/position-observer`
-- Version: `1.1.5` (see `package.json:4`)
+- Repository: `thednp/position-observer`
+- Version: `1.2.0` (`package.json:3`)
 - License: MIT
 - Homepage: https://thednp.github.io/position-observer/
+- Published package: https://www.npmjs.com/package/@thednp/position-observer
 
 ## Stack
 
-- Language: TypeScript (strict, `ESNext`, `Bundler` resolution) — `tsconfig.json:13`
-- Build: `tsdown` (`tsdown.config.ts:1`) — outputs ESM + `.d.ts` to `dist/`
-- Runtime deps: `@thednp/shorty` (`isElement`, `isFunction`)
-- Lint: `deno lint src` + `tsc --noEmit` — `package.json:28`
-- Format: `deno fmt src` — `package.json:29`
-- Tests: `vitest` with `@vitest/browser-playwright` (Chromium, headless) — `vitest.config.ts:16`
-- Package manager: `pnpm@11.22.0` — `package.json:72`
-- Node: `>=16`
+- **Language:** TypeScript with strict checking, `ESNext`, and bundler resolution (`tsconfig.json`)
+- **Toolchain:** Vite+ (`vp`, `vpr`, `vpx`) for dependencies, development, builds, tests, linting, and formatting
+- **Build:** `vp pack`, configured in `vite.config.ts:44`; emits ESM, declarations, and source maps to `dist/`
+- **Tests:** Vitest 5 through Vite+, Playwright, and headless Chromium (`vite.config.ts:8`)
+- **Coverage:** Istanbul (`vite.config.ts:16`)
+- **Lint/format:** Vite+ Oxlint and Oxfmt (`vite.config.ts:38`)
+- **Dependencies:** Vite+ package management with pnpm workspace catalogs (`pnpm-workspace.yaml`)
+- **Runtime dependencies:** none
+- **Node:** package engines declare `>=16`; CI uses Node 26
+
+Deno/JSR configuration and publishing were removed in v1.2.0. Do not reintroduce `deno.json`, `scripts/update-deno.js`, or Deno workflow steps unless explicitly requested.
 
 ## Installation
+
+For consumers:
 
 ```sh
 npm i @thednp/position-observer
 # or pnpm add @thednp/position-observer
 # or bun add @thednp/position-observer
-# or deno add npm:@thednp/position-observer
-# or deno add jsr:@thednp/position-observer
-# or npx jsr add @thednp/position-observer
+# or vp add @thednp/position-observer
 ```
 
-Deno (JSR) — import raw TS directly:
+For repository development:
 
-```ts
-import PositionObserver from "jsr:@thednp/position-observer";
+```sh
+vp install
+vpx playwright install
 ```
 
 ## Commands
 
-```bash
-pnpm install           # install
-pnpm build             # tsdown -> dist/
-pnpm build:all         # build lib + docs (vite build demo)
-pnpm build:docs        # docs only
-pnpm dev               # vite demo at ./demo/index.html :8577
-pnpm serve             # vite docs at ./docs/index.html :8577
-pnpm test              # pnpm pre-test + vitest --browser.headless
-pnpm test-ui           # interactive browser UI
-pnpm lint              # deno lint src && pnpm check:ts
-pnpm format            # deno fmt src
-pnpm check:ts          # tsc --noEmit
+```sh
+vpr dev                 # Vite demo at ./demo/index.html on port 8577
+vpr serve               # Built docs at ./docs/index.html on port 8577
+vpr build               # vp pack -> dist/
+vpr build:docs          # Build docs only
+vpr build:all           # Build library and docs
+vpr test                # Headless Chromium tests with coverage
+vpr test:watch          # Headless tests in watch mode
+vpr test:ui             # Browser test UI in watch mode
+vpr lint                # Vite+ lint for src/
+vpr lint:ts             # Same source lint entry point
+vpr fix:ts              # Lint with automatic fixes
+vpr format              # Format src/
+vpr check:ts            # tsc --noEmit
+vp check                # Format check + lint + type check
+vpr clean-coverage      # Remove coverage output
 ```
 
-Never use `npm`/`yarn` in this repo. Always use `pnpm`.
+Use Vite+ commands for repository tasks rather than invoking `tsdown`, `vitest`, `deno`, or package-manager-specific equivalents directly.
 
 ## Directory Structure
 
-```
-src/index.ts          # entire library (single class, ~213 lines)
-dist/                 # built artifacts (generated)
-demo/                 # vite demo app (script.js, index.html)
-docs/                 # built docs (GitHub Pages)
+```text
+src/index.ts            # Entire library: one PositionObserver class
+dist/                   # Generated library artifacts
+demo/                   # Vite demo and benchmark
+docs/                   # Generated GitHub Pages documentation
 test/
-  index.test.ts       # browser tests (vitest/browser)
-  getMarkup.ts        # test fixture markup
-  styleTip.ts         # tooltip positioning helper used in tests
-  assets/bootstrap.min.css
-experiments/          # excluded from tsconfig, manual perf experiments
-vitest.config.ts      # browser + istanbul coverage
-tsdown.config.ts      # build config
-tsconfig.json         # strict, DOM + ESNext
+  index.test.ts         # Browser tests
+  getMarkup.ts          # Test fixture markup
+  styleTip.ts           # Tooltip positioning helper used by tests/demo
+  assets/               # Test styles
+experiments/            # Manual experiments; excluded from tsconfig
+vite.config.ts          # Vite+ build, test, lint, format, and staged-check config
+pnpm-workspace.yaml     # Dependency catalogs and compatibility overrides
+tsconfig.json           # Strict TypeScript configuration
 ```
 
 ## Architecture
 
-Single class `PositionObserver` in `src/index.ts:21`.
+The public API is a single class in `src/index.ts:78`:
 
 ```ts
 new PositionObserver(callback, options?)
-  callback: (entries: IntersectionObserverEntry[], observer: PositionObserver) => void
-  options: { root?: Element, rootMargin?: string, threshold?: number | number[] }
+// callback: (entries: IntersectionObserverEntry[], observer: PositionObserver) => void
+// options: { root?: Element, rootMargin?: string, threshold?: number | number[] }
 ```
 
 Key internals:
-- `this._r: Element` — PositionObserver root (defaults to `document.documentElement`) — `src/index.ts:62`. **Not** the `IntersectionObserver` root (which is always `document` — `src/index.ts:187`).
-- `this._w/_h: number` — cached `root.clientWidth/clientHeight` — `src/index.ts:66`.
-- `this._t: number` — `requestAnimationFrame` tick id.
-- `this.entries: Map<Element, IntersectionObserverEntry>` — public.
-- `observe(target)` — `src/index.ts:77` validates `isElement`, guards with `this._r.contains(target)` (currently), then calls `this._n(target)` -> stores entry and starts `_rc` if not running.
-- `_rc()` — `src/index.ts:115` hot loop: `requestAnimationFrame` -> for each entry checks `target.isConnected` (`src/index.ts:133`), re-creates entry via `_n()`, filters by `isIntersecting` and by `oldBoundingBox.top/left` or `root` size change (`src/index.ts:142`), then invokes callback with `updates`.
-- `_n(target)` — `src/index.ts:179` creates a one-shot `IntersectionObserver` (with `rootMargin`/`threshold` from options), observes target, resolves with first entry, disconnects.
-- `unobserve`, `getEntry`, `disconnect` — `src/index.ts:105,203,208`.
 
-Flow: `observe()` -> `_n()` (initial rect) -> `_rc()` loop (poll via rAF + fresh IntersectionObserver per frame per target).
+- `entries` (`src/index.ts:83`) is a public `Map<Element, IntersectionObserverEntry>`.
+- `_r` (`src/index.ts:95`) is the PositionObserver root, defaulting to `document.documentElement`. It is **not** the internal IntersectionObserver root, which remains the document (`src/index.ts:260`).
+- `_w`/`_h` cache the root's `clientWidth`/`clientHeight`; `_t` stores the animation-frame id.
+- `observe()` (`src/index.ts:148`) validates the target, requires `this._r.contains(target)` (`src/index.ts:154`), obtains an initial entry, and starts the frame loop.
+- `_rc()` (`src/index.ts:188`) polls each entry, skips disconnected targets (`src/index.ts:202`), and reports changes in `top`/`left` or root dimensions (`src/index.ts:211`).
+- `_n()` (`src/index.ts:251`) creates a one-shot IntersectionObserver, resolves its first entry, and disconnects it.
+- `getEntry()` and `disconnect()` are at `src/index.ts:278` and `src/index.ts:286`.
 
-> See `README.md:101` for intended semantics. `root` is treated as viewport for size tracking; `IntersectionObserver` always uses `document`.
+Flow: `observe()` -> `_n()` for the initial rect -> `_rc()` frame loop -> fresh one-shot IntersectionObserver per target per frame.
 
 ## Conventions
 
-- ESM only (`"type": "module"` — `package.json:10`). Do not add CJS exports without updating `tsdown.config.ts:10`.
-- Keep `src/index.ts` single-file unless refactoring is explicit. Externalize deps via `tsdown.config.ts:18` (`neverBundle`).
-- Use `@thednp/shorty` helpers, not manual `typeof` checks.
-- Error messages use prefix `PositionObserver Error` — `src/index.ts:15`.
-- `/* istanbul ignore ... @preserve */` comments are load-bearing for coverage — preserve them.
-- Strict TS: `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns` — `tsconfig.json:16`.
-- Formatting is `deno fmt` (not Prettier). Run before commit if you touch `src/`.
-- Do not edit `dist/` or `docs/assets/` manually — they are build outputs.
-- Exports in `package.json:11` (`".": "./dist/index.js"`) must stay in sync with `tsdown.config.ts:8`.
+- ESM only (`package.json:33`). Keep package exports (`package.json:35`) aligned with the pack entry (`vite.config.ts:47`).
+- Keep the library in `src/index.ts` unless a refactor is explicitly requested.
+- Exported types, classes, methods, and properties require JSDoc and explicit types.
+- Use native `instanceof Element` and `typeof` guards; there are no runtime helper dependencies.
+- Error messages use the `PositionObserver Error` prefix (`src/index.ts:45`).
+- Preserve `/* istanbul ignore ... @preserve */` comments; they are coverage directives.
+- Intentional fire-and-forget promises use the `void` operator (`src/index.ts:158` and `src/index.ts:204`).
+- Use Vite+ formatting and linting. Run `vp check` after edits.
+- Do not manually edit `dist/` or `docs/assets/`; regenerate them with the build scripts.
 
 ## Testing
 
-- Browser tests only — requires Playwright + Chromium.
-- Run `pnpm test` (headless) or `pnpm test-ui` (interactive).
-- Tests use `vitest/browser` `page.viewport`, `vi.waitFor`, synthetic `scrollTo` — see `test/index.test.ts:46`.
-- Coverage via `@vitest/coverage-istanbul`, includes `src/**/*.{ts,tsx}` — `vitest.config.ts:19`.
-- Fixture: `test/getMarkup.ts` generates tooltip DOM; `test/styleTip.ts` is the positioning logic under test.
-- Add new tests to `test/index.test.ts` following existing `describe("Offcanvas Class Tests")` pattern.
+- Tests run in a real Chromium browser through Playwright.
+- Test APIs come from `vite-plus/test` and `vite-plus/test/browser` (`test/index.test.ts:1`).
+- Configuration, compatibility options, browser settings, and Istanbul coverage live in `vite.config.ts:8`.
+- Run `vpr test` for headless tests or `vpr test:ui` for the interactive UI.
+- `test/getMarkup.ts` supplies tooltip DOM; `test/styleTip.ts` contains the positioning behavior exercised by the suite.
+- Add tests to `test/index.test.ts` using the existing `page.viewport`, `vi.waitFor`, and synthetic `scrollTo` patterns.
 
 ## Gotchas & Active Issues
 
-1. **Root guard inconsistency (perf + behavior)** — `observe():85` uses `this._r.contains(target)` (`O(n)` walk) while `_rc():133` uses `target.isConnected` (`O(1)`). The last two commits flipped this:
-   - `8d9a043` (v1.1.4) switched both to `isConnected` (perf win, allowed non-ancestor targets).
-   - `193089f` reverted `observe()` to `contains`, keeping `_rc` as `isConnected`. Hybrid is intentional per README ("root must contain target") but breaks Issue #7.
-2. **Issue #7** — https://github.com/thednp/position-observer/issues/7 — user wants `root = canvas` overlay that is *not* ancestor of targets, to suppress callbacks when both scroll together. `contains` blocks this outright. Even with `isConnected`, current `_rc` diffs absolute `left/top` (`src/index.ts:139`), so co-scrolled targets still fire. Fixing #7 properly requires diffing *relative* rect (`targetRect - rootRect`) or documenting `contains` as wontfix.
-3. **Hot loop cost** — `_rc` creates a new `IntersectionObserver` per target per frame (`src/index.ts:181`). Avoid adding heavy work inside the `entries.forEach` before `resolve(updates)` (`src/index.ts:156` resolves before async `_n` promises settle — `queue` is not truly awaited in order; `updates` is mutated async after `resolve`).
-4. **`rootMargin`/`threshold` only affect `isIntersecting` gate** (`src/index.ts:137`), not position diff. Don't expect them to filter position updates.
-5. **Visibility** — targets with `display:none`/`visibility:hidden` yield unstable `boundingClientRect` — noted in `README.md:111`.
+1. **Root guard inconsistency:** `observe()` uses `root.contains(target)` (an `O(n)` subtree walk), while `_rc()` uses `target.isConnected` (`O(1)`). The guard was briefly unified around `isConnected` in `8d9a043`, then `193089f` restored `contains` only in `observe()`.
+2. **Issue #7:** https://github.com/thednp/position-observer/issues/7 requests a non-ancestor root such as a canvas overlay. `contains` blocks that use case. Merely switching to `isConnected` is insufficient because `_rc()` compares absolute viewport `top`/`left`; supporting co-scrolled targets without callbacks requires relative-rect tracking (`targetRect - rootRect`) or an explicit wontfix decision.
+3. **Hot-loop scheduling:** `_rc()` creates an IntersectionObserver per target per frame. Its queue resolves before the asynchronous `_n()` promises settle (`src/index.ts:227`), so `updates` can be mutated after resolution. Avoid adding heavy work to this path without addressing that ordering.
+4. **Intersection options:** `rootMargin` and `threshold` affect only the `isIntersecting` gate, not position comparisons.
+5. **Visibility:** hidden targets can produce unstable bounding rectangles.
 
 ## Workflow for Agents
 
-1. Read `src/index.ts` fully before editing.
-2. Prefer small, surgical edits. Run `pnpm check:ts && pnpm lint` after changes.
-3. Verify with `pnpm test` (browser). If Playwright not available, at least run `pnpm check:ts`.
-4. Rebuild with `pnpm build` if you need to update `dist/` for manual verification.
-5. Do not commit `coverage/`, `.nyc_output/`, or `node_modules/`.
-6. When fixing #7, decide explicitly: keep `contains` (document wontfix) or switch to `isConnected` + relative position logic — do not leave hybrid.
+1. Read `src/index.ts` before editing it.
+2. Prefer small, behavior-preserving edits unless a behavioral change is requested.
+3. Run `vp check`; it must finish with no warnings or errors.
+4. Run `vpr test` for behavioral changes. Install Chromium first with `vpx playwright install` if needed.
+5. Run `vpr build` after source changes when generated artifacts must be refreshed; use `vpr build:all` for releases or docs updates.
+6. Do not commit `coverage/`, `.nyc_output/`, `node_modules/`, or `.vitest/`.
+7. Keep `README.md`, `llms.txt`, and `CHANGELOG.md` synchronized with user-facing or tooling changes.
 
 ## Useful References
 
-- README: `README.md`
+- Usage: `README.md`
+- Source: `src/index.ts`
 - Demo: `demo/script.js`, `demo/index.html`
-- Build: `tsdown.config.ts`
+- Build/test/lint configuration: `vite.config.ts`
 - Tests: `test/index.test.ts`
-- Config: `tsconfig.json`, `vitest.config.ts`
+- Dependency catalogs: `pnpm-workspace.yaml`
+- Release history: `CHANGELOG.md`

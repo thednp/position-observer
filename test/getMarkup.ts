@@ -1,5 +1,5 @@
 export default function getMarkup() {
-    const markup = `<div class="container" style="padding: 40vh 3rem; margin: 40vh 0">
+  const markup = `<div class="container" style="padding: 40vh 3rem; margin: 40vh 0">
       <h3>PositionObserver Example</h3>
       <div class="btn-toolbar mb-3">
         <button type="button" class="btn btn-warning me-1 mb-1" data-test="tooltip">Click</button>
@@ -15,9 +15,9 @@ export default function getMarkup() {
             </div>
         </div>
     </div>`;
-    const domParser = new DOMParser();
-    let tempDocument = domParser.parseFromString(markup, "text/html");
-    const container = tempDocument.querySelector("div")!;
+  const domParser = new DOMParser();
+  let tempDocument = domParser.parseFromString(markup, "text/html");
+  const container = tempDocument.querySelector("div")!;
 
-    return container;
+  return container;
 }

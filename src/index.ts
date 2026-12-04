@@ -116,20 +116,18 @@ export default class PositionObserver {
    * @param options - Optional root and `IntersectionObserver` forwarding options
    * @throws Error if `callback` is not a function
    */
-  constructor(
-    callback: PositionObserverCallback,
-    options?: PositionObserverOptions,
-  ) {
+  constructor(callback: PositionObserverCallback, options?: PositionObserverOptions) {
     if (typeof callback !== "function") {
-      throw new Error(`${errorString}: ${callback} is not a function.`);
+      throw new Error(`${errorString}: ${String(callback)} is not a function.`);
     }
     this.entries = new Map<Element, IntersectionObserverEntry>();
     this._c = callback;
     this._t = 0;
-    const root: Element = (options?.root instanceof Element)
-      ? options.root
-      /* istanbul ignore next @preserve */
-      : document.documentElement as Element;
+    const root: Element =
+      options?.root instanceof Element
+        ? options.root
+        : /* istanbul ignore next @preserve */
+          (document.documentElement as Element);
     this._r = root;
     this._rm = options?.rootMargin;
     this._th = options?.threshold;
@@ -149,9 +147,7 @@ export default class PositionObserver {
    */
   public observe = (target: Element): void => {
     if (!(target instanceof Element)) {
-      throw new Error(
-        `${errorString}: ${target} is not an instance of Element.`,
-      );
+      throw new Error(`${errorString}: ${String(target)} is not an instance of Element.`);
     }
 
     /* istanbul ignore else @preserve - a guard must be set */
@@ -159,7 +155,7 @@ export default class PositionObserver {
 
     // define a new entry
     // push the entry into the queue
-    this._n(target).then((ioEntry: IntersectionObserverEntry): void => {
+    void this._n(target).then((ioEntry: IntersectionObserverEntry): void => {
       /* istanbul ignore else @preserve - don't allow duplicate entries */
       if (ioEntry.boundingClientRect && !this.getEntry(target)) {
         this.entries.set(target, ioEntry);
@@ -197,37 +193,31 @@ export default class PositionObserver {
     }
     const { clientWidth, clientHeight }: Element = this._r;
 
-    const queue: Promise<IntersectionObserverEntry[]> = new Promise<
-      IntersectionObserverEntry[]
-    >(
+    const queue: Promise<IntersectionObserverEntry[]> = new Promise<IntersectionObserverEntry[]>(
       (resolve: (value: IntersectionObserverEntry[]) => void): void => {
         const updates: IntersectionObserverEntry[] = [];
         this.entries.forEach(
-          (
-            { target, boundingClientRect: oldBoundingBox }:
-              IntersectionObserverEntry,
-          ): void => {
+          ({ target, boundingClientRect: oldBoundingBox }: IntersectionObserverEntry): void => {
             /* istanbul ignore if @preserve - a guard must be set when target has been removed */
             if (!(target instanceof Element) || !target.isConnected) return;
 
-            this._n(target as Element).then(
-              (ioEntry: IntersectionObserverEntry): void => {
-                /* istanbul ignore if @preserve - make sure to only count visible entries */
-                if (!ioEntry.isIntersecting) return;
+            void this._n(target as Element).then((ioEntry: IntersectionObserverEntry): void => {
+              /* istanbul ignore if @preserve - make sure to only count visible entries */
+              if (!ioEntry.isIntersecting) return;
 
-                const { left, top }: DOMRectReadOnly =
-                  ioEntry.boundingClientRect;
+              const { left, top }: DOMRectReadOnly = ioEntry.boundingClientRect;
 
-                /* istanbul ignore else @preserve - only schedule entries that changed position */
-                if (
-                  oldBoundingBox.top !== top || oldBoundingBox.left !== left ||
-                  this._w !== clientWidth || this._h !== clientHeight
-                ) {
-                  this.entries.set(target as Element, ioEntry);
-                  updates.push(ioEntry);
-                }
-              },
-            );
+              /* istanbul ignore else @preserve - only schedule entries that changed position */
+              if (
+                oldBoundingBox.top !== top ||
+                oldBoundingBox.left !== left ||
+                this._w !== clientWidth ||
+                this._h !== clientHeight
+              ) {
+                this.entries.set(target as Element, ioEntry);
+                updates.push(ioEntry);
+              }
+            });
           },
         );
         // update root client width & height
@@ -261,22 +251,18 @@ export default class PositionObserver {
   protected _n = (target: Element): Promise<IntersectionObserverEntry> => {
     return new Promise<IntersectionObserverEntry>(
       (resolve: (value: IntersectionObserverEntry) => void): void => {
-        const intersectionObserver: IntersectionObserver =
-          new IntersectionObserver(
-            (
-              [ioEntry]: IntersectionObserverEntry[],
-              ob: IntersectionObserver,
-            ): void => {
-              ob.disconnect();
-              resolve(ioEntry as IntersectionObserverEntry);
-            },
-            {
-              // IntersectionObserver.root is always the document
-              // root: target.ownerDocument || document,
-              threshold: this._th,
-              rootMargin: this._rm,
-            } as IntersectionObserverInit,
-          );
+        const intersectionObserver: IntersectionObserver = new IntersectionObserver(
+          ([ioEntry]: IntersectionObserverEntry[], ob: IntersectionObserver): void => {
+            ob.disconnect();
+            resolve(ioEntry as IntersectionObserverEntry);
+          },
+          {
+            // IntersectionObserver.root is always the document
+            // root: target.ownerDocument || document,
+            threshold: this._th,
+            rootMargin: this._rm,
+          } as IntersectionObserverInit,
+        );
 
         intersectionObserver.observe(target);
       },

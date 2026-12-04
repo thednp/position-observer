@@ -1,4 +1,3 @@
-//#region src/index.d.ts
 /**
  * Callback invoked when observed element positions change.
  *
@@ -7,7 +6,7 @@
  * @param observer - The `PositionObserver` instance that triggered the callback
  * @returns void
  */
-type PositionObserverCallback = (entries: IntersectionObserverEntry[], observer: PositionObserver) => void;
+export type PositionObserverCallback = (entries: IntersectionObserverEntry[], observer: PositionObserver) => void;
 /**
  * Options for the `PositionObserver` constructor.
  *
@@ -16,7 +15,7 @@ type PositionObserverCallback = (entries: IntersectionObserverEntry[], observer:
  * `rootMargin` and `threshold` are forwarded to that `IntersectionObserver`
  * and only affect the `isIntersecting` gate.
  */
-type PositionObserverOptions = {
+export type PositionObserverOptions = {
   /**
    * Element whose `clientWidth`/`clientHeight` are tracked and whose
    * position is used as a size trigger. Defaults to `document.documentElement`.
@@ -64,7 +63,7 @@ type PositionObserverOptions = {
  * const observer = new PositionObserver(callback, { root, threshold: 0 });
  * ```
  */
-declare class PositionObserver {
+export default class PositionObserver {
   /**
    * Map of observed targets to their latest `IntersectionObserverEntry`.
    * Use `getEntry(target)` for the same lookup with a method call.
@@ -146,6 +145,3 @@ declare class PositionObserver {
    */
   disconnect: () => void;
 }
-//#endregion
-export { PositionObserverCallback, PositionObserverOptions, PositionObserver as default };
-//# sourceMappingURL=index.d.ts.map

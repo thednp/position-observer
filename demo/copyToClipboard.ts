@@ -1,7 +1,5 @@
-const copyToClipboard = (
-  e: MouseEvent & { currentTarget: HTMLButtonElement; target: Element },
-) => {
-  console.log(this, e)
+const copyToClipboard = (e: MouseEvent & { currentTarget: HTMLButtonElement; target: Element }) => {
+  console.log(this, e);
   const btn = e.target.closest("button") as HTMLButtonElement;
   if (btn) {
     const textContent = btn.textContent?.trim() as string;
