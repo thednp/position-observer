@@ -29,6 +29,9 @@ jobs:
           cache: true
           run-install: '{"args":["--frozen-lockfile"]}'
 
+      - name: Install Playwright
+        run: vpx playwright install
+
       - name: Test
         run: vpr test
 
