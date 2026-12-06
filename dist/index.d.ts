@@ -45,7 +45,7 @@ export type PositionObserverOptions = {
  *
  * @example
  * ```ts
- * import PositionObserver from "jsr:@thednp/position-observer";
+ * import PositionObserver from "@thednp/position-observer";
  *
  * const target = document.getElementById("target")!;
  * const observer = new PositionObserver((entries) => {
@@ -71,7 +71,7 @@ export default class PositionObserver {
   entries: Map<Element, IntersectionObserverEntry>;
   /**
    * Current package version.
-   * @example `"1.1.5"`
+   * @example `PositionObserver.version` — the version currently published to npm
    */
   static version: string;
   /** Tick id for the internal `requestAnimationFrame` loop. */

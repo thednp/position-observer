@@ -3,255 +3,330 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="./assets/vite-DcBtz0py.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="🏯 PositionObserver is a JavaScript tool that provides a way to asynchronously observe changes in the position of a target element within its viewport."
+      content="Interactive PositionObserver playground with tooltip positioning, sticky scroll-spy, and custom root demos."
     />
-    <meta name="keywords" content="Typescript,PositionObserver,position-observer" />
+    <meta
+      name="keywords"
+      content="TypeScript,PositionObserver,position-observer,intersection,demo"
+    />
     <meta name="author" content="thednp" />
-    <title>PositionObserver</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-    <script type="module" crossorigin src="./assets/index-Cjsqn9Wc.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B9sfxfGr.css">
+    <title>PositionObserver — Interactive Playground</title>
+    <script type="module" crossorigin src="./assets/index-CqeE_eri.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-5GDhlh6n.css">
   </head>
 
   <body>
-    <header class="sticky-top">
-      <div class="position-absolute opacity-75 backdrop-blur" style="inset: 0"></div>
-      <nav class="position-relative navbar navbar-dark navbar-expand-sm">
-        <div class="container">
-          <a class="navbar-brand text-white" href="https://github.com/thednp/position-observer"
-            ><span class="fw-bold">Position</span>Observer</a
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">
+          <span class="brand-bold">Position</span><span>Observer</span>
+        </a>
+
+        <nav class="demo-nav" aria-label="Demo sections">
+          <a href="#tooltip-demo">Tooltip</a>
+          <a href="#scroll-spy-demo">Scroll-spy</a>
+          <a href="#root-scope-demo">Custom root</a>
+          <a
+            class="nav-cta"
+            href="https://github.com/thednp/position-observer"
+            rel="noreferrer"
+            target="_blank"
           >
-          <button
-            class="navbar-toggler border-0"
-            type="button"
-            aria-controls="navbarNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="21" y1="10" x2="3" y2="10"></line>
-              <line x1="21" y1="14" x2="3" y2="14"></line>
-            </svg>
-          </button>
-          <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="ms-sm-auto navbar-nav">
-              <li class="nav-item">
-                <a
-                  class="nav-link"
-                  aria-current="page"
-                  href="https://github.com/thednp/position-observer"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path
-                      d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
-                    ></path>
-                  </svg>
-                  <span class="d-sm-none">Github</span>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a
-                  class="nav-link"
-                  href="https://github.com/thednp/position-observer/archive/refs/heads/main.zip"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="h-6"
-                  >
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <polyline points="19 12 12 19 5 12"></polyline>
-                  </svg>
-                  <span class="d-sm-none">Download</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
+            GitHub
+          </a>
+        </nav>
+      </div>
     </header>
-    <main>
-      <div class="bg-info-subtle">
-        <div class="container d-flex align-items-center" style="height: 75vh">
-          <div>
-            <h1 class="display-1 lh-1"><span class="fw-bold">Position</span>Observer</h1>
-            <p class="fw-bold lead">
-              The tool that can easily <i>replace</i> most of your scroll and resize event
-              listeners. <span class="d-block">Simple design and easy to use.</span>
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="">
-        <div class="container d-flex align-items-center" style="height: 25vh">
-          <div class="d-flex flex-column items-start">
-            <h2 class="lh-1">Installation</h2>
-            <div class="btn-toolbar">
-              <button
-                class="btn font-monospace rounded-pill"
-                data-cli="npm install @thednp/position-observer"
-              >
-                npm
-              </button>
-              <button
-                class="btn font-monospace rounded-pill"
-                data-cli="pnpm install @thednp/position-observer"
-              >
-                pnpm
-              </button>
-              <button
-                class="btn font-monospace rounded-pill"
-                data-cli="yarn add @thednp/position-observer"
-              >
-                yarn
-              </button>
-              <button
-                class="btn font-monospace rounded-pill"
-                data-cli="deno install npm:@thednp/position-observer"
-              >
-                deno
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="bg-success-subtle">
-        <div class="container d-flex align-items-center" style="min-height: 25rem; height: 50vh">
-          <div class="mw-100">
-            <h2 class="lh-1 mb-3">Usage</h2>
-            <pre class="bg-white border border-success p-4 rounded-3 scrollbar">
-<code class="text-danger">import</code> <code class="text-primary">PositionObserver</code> from <span class="text-muted">'@thednp/position-observer'</span>;
 
-<code class="text-danger">const</code> target = document.<code class="text-success">getElementById</code>('myElement');
-
-<code class="text-muted">// only handle a single entry</code>
-<code class="text-danger">const</code> observer = <code class="text-danger">new</code> <code class="text-primary">PositionObserver</code>(([entry], currentObserver) => {
-  <code class="text-danger">if</code> (entry.<code class="text-success">isIntersecting</code><code class="text-muted">/* or any other condition */</code>) console.<code class="text-success">log</code>(<span class="text-muted">'isIntersecting!'</span>);
-  <code class="text-danger">else</code> console.<code class="text-success">log</code>(<span class="text-muted">'NOT isIntersecting!'</span>)
-});
-
-observer.<code class="text-success">observe</code>(target);</pre>
-            <p>
-              See
-              <a href="https://github.com/thednp/position-observer/blob/main/README.md">README</a>
-              for details.
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="container" style="padding-top: 30vh; padding-bottom: 30vh; margin: 40vh auto">
-        <div>
-          <h2 class="lh-1">Example</h2>
-          <p class="mb-3">
-            In this example these tooltips will stick to their trigger button while you scroll up
-            and down or resize the window. First is handled by via the PositionObserver callback,
-            while the second is handled by both scroll and resize event handlers. Both callbacks are
-            wrapped in a <code>requestAnimationFrame</code> wrapper and both event listeners are set
-            as passive, just to make sure we have a fair comparison.
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-inner">
+          <p class="eyebrow">Interactive playground</p>
+          <h1>See what <span class="brand-bold">PositionObserver</span> is watching.</h1>
+          <p class="lead">
+            Scroll, resize, and interact with real examples. No scroll or resize listeners are
+            needed for the main update paths.
           </p>
-          <p>
-            Click one of the buttons below and start scrolling and or resize the window for a couple
-            of seconds. After 500 updates, an average and a maximum execution time in microseconds
-            will be calculated and displayed.
-          </p>
-          <div class="btn-toolbar mb-3">
-            <button class="btn btn-success rounded-pill mb-1" data-test="tooltip1">Observer</button>
-            <button class="btn btn-secondary rounded-pill ms-auto mb-1" data-test="tooltip2">
-              Scroll & Resize
+
+          <div class="install-panel" role="group" aria-label="Installation commands">
+            <button class="install-button" type="button" data-cli="npm i @thednp/position-observer">
+              npm
+            </button>
+            <button
+              class="install-button"
+              type="button"
+              data-cli="pnpm add @thednp/position-observer"
+            >
+              pnpm
+            </button>
+            <button
+              class="install-button"
+              type="button"
+              data-cli="bun add @thednp/position-observer"
+            >
+              bun
+            </button>
+            <button
+              class="install-button"
+              type="button"
+              data-cli="vp add @thednp/position-observer"
+            >
+              Vite+
             </button>
           </div>
-          <div class="row gap-5">
-            <div class="col">
-              <div class="row">
-                <div class="col-sm-9">Average</div>
-                <div class="col-sm-3 text-md-end"><span class="bench-average1">0µ</span></div>
-              </div>
-              <div class="row">
-                <div class="col-sm-9">Maximum</div>
-                <div class="col-sm-3 text-md-end"><span class="bench-max1">0µ</span></div>
-              </div>
+          <p class="install-status" data-install-status role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="inspector" aria-label="Live observer inspector">
+        <div class="container">
+          <div class="inspector-inner" data-inspector role="status" aria-live="polite">
+            <div class="inspector-item">
+              <span class="label">Source</span>
+              <strong data-inspector="source">Waiting</strong>
             </div>
-            <div class="col">
-              <div class="flex-column-reverse flex-sm-row row">
-                <div class="col-sm-3"><span class="bench-average2">0µ</span></div>
-                <div class="col-sm-9 text-sm-end">Average</div>
-              </div>
-              <div class="flex-column-reverse flex-sm-row row">
-                <div class="col-sm-3"><span class="bench-max2">0µ</span></div>
-                <div class="col-sm-9 text-sm-end order-0 order-sm-1">Maximum</div>
-              </div>
+            <div class="inspector-item">
+              <span class="label">Entries</span>
+              <strong data-inspector="entry-count">0</strong>
             </div>
-          </div>
-          <div>
-            <div
-              class="tooltip first position-fixed d-none bs-tooltip-top"
-              role="tooltip"
-              style="top: 0px; left: 0px"
-            >
-              <div class="tooltip-arrow position-absolute" style="left: 93.5px"></div>
-              <div class="tooltip-inner">
-                <b>Observer Tooltip</b>
-                <span class="badge bg-success">NEW</span><br />
-                In this example this tooltip will stick to the button via the PositionObserver
-                callback. You will notice that the average execution time while scrolling is
-                slightly faster and even faster while resizing.
-              </div>
+            <div class="inspector-item">
+              <span class="label">Top</span>
+              <strong data-inspector="top">0px</strong>
             </div>
-            <div
-              class="tooltip second position-fixed d-none bs-tooltip-top"
-              role="tooltip"
-              style="top: 0px; left: 0px"
-            >
-              <div class="tooltip-arrow position-absolute" style="left: 93.5px"></div>
-              <div class="tooltip-inner">
-                <b>Scroll Tooltip</b>
-                <span class="badge bg-danger">OLD</span><br />
-                In this example this tooltip will stick to the button via the scroll and or resize
-                event handlers. You will notice that the average execution time while scrolling is
-                slightly slower and considerably slower while resizing.
-              </div>
+            <div class="inspector-item">
+              <span class="label">Left</span>
+              <strong data-inspector="left">0px</strong>
+            </div>
+            <div class="inspector-item">
+              <span class="label">Root size</span>
+              <strong data-inspector="root-size">0 × 0</strong>
+            </div>
+            <div class="inspector-item">
+              <span class="label">Intersecting</span>
+              <strong data-inspector="intersecting">false</strong>
+            </div>
+            <div class="inspector-item">
+              <span class="label">Updates</span>
+              <strong data-inspector="updates">0</strong>
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <section class="demo-section" id="tooltip-demo" data-demo="tooltip">
+        <div class="container">
+          <p class="section-tag">Demo 01</p>
+          <h2>Tooltip positioning</h2>
+          <p class="section-intro">
+            The tooltip below tracks its target while the page scrolls. The observer callback fires
+            when the target’s viewport-relative position changes.
+          </p>
+
+          <div class="demo-card">
+            <div class="demo-stage">
+              <p class="stage-hint">
+                Click Start to bring the target into view and show the tooltip. While visible, it
+                follows the target and closes automatically when the target leaves the viewport.
+              </p>
+              <div class="target-row">
+                <button
+                  class="observed-target"
+                  type="button"
+                  data-tooltip-target
+                  aria-describedby="demo-tooltip"
+                >
+                  Observed target
+                </button>
+                <button
+                  class="ghost-button"
+                  type="button"
+                  data-tooltip-toggle-target
+                  aria-pressed="false"
+                >
+                  Hide target
+                </button>
+              </div>
+
+              <div
+                class="tooltip"
+                id="demo-tooltip"
+                data-tooltip
+                role="tooltip"
+                aria-live="polite"
+                hidden
+              >
+                <div class="tooltip-arrow" data-tooltip-arrow></div>
+                <div class="tooltip-inner">
+                  <strong>Observed by PositionObserver</strong>
+                  <span>Placement updates without a scroll event listener.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-row" role="group" aria-label="Tooltip demo controls">
+              <button class="primary-button" type="button" data-control="start">Start</button>
+              <button class="ghost-button" type="button" data-control="stop">Stop</button>
+              <button class="ghost-button" type="button" data-control="reset">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" id="scroll-spy-demo" data-demo="scroll-spy">
+        <div class="container">
+          <p class="section-tag">Demo 02</p>
+          <h2>Sticky scroll-spy</h2>
+          <p class="section-intro">
+            The section rail stays sticky while the observed sections scroll. Active state updates
+            through the observer callback, not through a scroll handler.
+          </p>
+
+          <div class="scroll-spy-layout">
+            <aside class="scroll-spy-rail" aria-label="Scroll-spy section navigation">
+              <nav class="scroll-spy-nav" aria-label="Scroll-spy sections">
+                <a href="#scroll-section-1" data-scroll-spy-link="scroll-section-1">Position</a>
+                <a href="#scroll-section-2" data-scroll-spy-link="scroll-section-2">Root</a>
+                <a href="#scroll-section-3" data-scroll-spy-link="scroll-section-3">Updates</a>
+                <a href="#scroll-section-4" data-scroll-spy-link="scroll-section-4">Intersection</a>
+                <a href="#scroll-section-5" data-scroll-spy-link="scroll-section-5">Root margin</a>
+                <a href="#scroll-section-6" data-scroll-spy-link="scroll-section-6">Threshold</a>
+                <a href="#scroll-section-7" data-scroll-spy-link="scroll-section-7">Performance</a>
+                <a href="#scroll-section-8" data-scroll-spy-link="scroll-section-8">Lifecycle</a>
+              </nav>
+            </aside>
+
+            <div class="scroll-spy-content">
+              <article class="scroll-spy-item" id="scroll-section-1" data-scroll-spy-target>
+                <h3>Position</h3>
+                <p>
+                  The observer watches changes in an element’s viewport-relative top and left
+                  coordinates.
+                </p>
+              </article>
+              <article class="scroll-spy-item" id="scroll-section-2" data-scroll-spy-target>
+                <h3>Root</h3>
+                <p>
+                  The root option tracks the reference element’s client dimensions while the
+                  internal IntersectionObserver checks visibility.
+                </p>
+              </article>
+              <article class="scroll-spy-item" id="scroll-section-3" data-scroll-spy-target>
+                <h3>Updates</h3>
+                <p>Callbacks only fire when position changes or the root’s width/height changes.</p>
+              </article>
+              <article class="scroll-spy-item" id="scroll-section-4" data-scroll-spy-target>
+                <h3>Intersection</h3>
+                <p>
+                  The internal IntersectionObserver uses the document as its intersection root. The
+                  PositionObserver root and IntersectionObserver root are intentionally separate.
+                </p>
+              </article>
+              <article class="scroll-spy-item" id="scroll-section-5" data-scroll-spy-target>
+                <h3>Root margin</h3>
+                <p>
+                  <code>rootMargin</code> applies to the internal IntersectionObserver and can
+                  expand or shrink the effective intersection area.
+                </p>
+              </article>
+              <article class="scroll-spy-item" id="scroll-section-6" data-scroll-spy-target>
+                <h3>Threshold</h3>
+                <p>
+                  <code>threshold</code> controls how much of the target must be visible before the
+                  internal observer reports it as intersecting.
+                </p>
+              </article>
+              <article class="scroll-spy-item" id="scroll-section-7" data-scroll-spy-target>
+                <h3>Performance</h3>
+                <p>
+                  The demo uses the observer callback for active-section updates instead of running
+                  layout work on every scroll event.
+                </p>
+              </article>
+              <article class="scroll-spy-item" id="scroll-section-8" data-scroll-spy-target>
+                <h3>Lifecycle</h3>
+                <p>
+                  Observers can be stopped, reset, and restarted from the demo controls while the
+                  sticky rail keeps the current section visible.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div class="control-row" role="group" aria-label="Scroll-spy demo controls">
+            <button class="primary-button" type="button" data-control="start">Start</button>
+            <button class="ghost-button" type="button" data-control="stop">Stop</button>
+            <button class="ghost-button" type="button" data-control="reset">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" id="root-scope-demo" data-demo="root-scope">
+        <div class="container">
+          <p class="section-tag">Demo 03</p>
+          <h2>Custom root container</h2>
+          <p class="section-intro">
+            Only scroll inside the box below. The PositionObserver root is the box itself, while the
+            internal IntersectionObserver still uses the document.
+          </p>
+
+          <div class="demo-card root-scope-card">
+            <div class="root-scope" data-root-scope>
+              <div class="root-track">
+                <article class="root-card" data-root-target>
+                  <h3>Card 1</h3>
+                  <p>Observed relative to the scroll container.</p>
+                </article>
+                <article class="root-card" data-root-target>
+                  <h3>Card 2</h3>
+                  <p>Changing container scroll changes the observed top position.</p>
+                </article>
+                <article class="root-card" data-root-target>
+                  <h3>Card 3</h3>
+                  <p>The root option tracks this container’s client size.</p>
+                </article>
+              </div>
+            </div>
+
+            <div class="readout-grid" data-root-readout>
+              <div class="readout">
+                <span class="label">Root scroll top</span>
+                <strong data-root-readout="scroll-top">0px</strong>
+              </div>
+              <div class="readout">
+                <span class="label">Root size</span>
+                <strong data-root-readout="size">0 × 0</strong>
+              </div>
+              <div class="readout">
+                <span class="label">Target top</span>
+                <strong data-root-readout="top">0px</strong>
+              </div>
+              <div class="readout">
+                <span class="label">Target left</span>
+                <strong data-root-readout="left">0px</strong>
+              </div>
+              <div class="readout">
+                <span class="label">Observed cards</span>
+                <strong data-root-readout="count">0</strong>
+              </div>
+            </div>
+
+            <div class="control-row" role="group" aria-label="Custom root demo controls">
+              <button class="primary-button" type="button" data-control="start">Start</button>
+              <button class="ghost-button" type="button" data-control="stop">Stop</button>
+              <button class="ghost-button" type="button" data-control="reset">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer>
-      <div class="container d-flex py-3">
-        <b>Position</b>Observer
-        <span class="ms-auto text-sm"><span class="fw-bold">thednp</span> © 2026</span>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p><span class="brand-bold">Position</span>Observer</p>
+        <p class="footer-meta">thednp © 2026</p>
       </div>
     </footer>
   </body>

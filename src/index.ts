@@ -1,3 +1,4 @@
+"use strict";
 import pkg from "../package.json" with { type: "json" };
 
 /**
@@ -57,7 +58,7 @@ const pkgVersion: string = (pkg as { version: string }).version;
  *
  * @example
  * ```ts
- * import PositionObserver from "jsr:@thednp/position-observer";
+ * import PositionObserver from "@thednp/position-observer";
  *
  * const target = document.getElementById("target")!;
  * const observer = new PositionObserver((entries) => {
@@ -84,7 +85,7 @@ export default class PositionObserver {
 
   /**
    * Current package version.
-   * @example `"1.1.5"`
+   * @example `PositionObserver.version` — the version currently published to npm
    */
   public static version: string = pkgVersion;
 
@@ -126,7 +127,7 @@ export default class PositionObserver {
     const root: Element =
       options?.root instanceof Element
         ? options.root
-        : /* istanbul ignore next @preserve */
+        : // istanbul ignore next
           (document.documentElement as Element);
     this._r = root;
     this._rm = options?.rootMargin;
@@ -150,18 +151,18 @@ export default class PositionObserver {
       throw new Error(`${errorString}: ${String(target)} is not an instance of Element.`);
     }
 
-    /* istanbul ignore else @preserve - a guard must be set */
+    // istanbul ignore else a guard must be set
     if (!this._r.contains(target)) return;
 
     // define a new entry
     // push the entry into the queue
     void this._n(target).then((ioEntry: IntersectionObserverEntry): void => {
-      /* istanbul ignore else @preserve - don't allow duplicate entries */
+      // istanbul ignore else don't allow duplicate entries
       if (ioEntry.boundingClientRect && !this.getEntry(target)) {
         this.entries.set(target, ioEntry);
       }
 
-      /* istanbul ignore else @preserve */
+      // istanbul ignore else
       if (!this._t) this._t = requestAnimationFrame(this._rc);
     });
   };
@@ -173,7 +174,7 @@ export default class PositionObserver {
    * @returns void
    */
   public unobserve = (target: Element): void => {
-    /* istanbul ignore else @preserve */
+    // istanbul ignore else
     if (this.entries.has(target)) this.entries.delete(target);
   };
 
@@ -186,7 +187,7 @@ export default class PositionObserver {
    * @returns void
    */
   protected _rc = (): void => {
-    /* istanbul ignore if @preserve - a guard must be set */
+    // istanbul ignore if a guard must be set
     if (!this.entries.size) {
       this._t = 0;
       return;
@@ -198,16 +199,16 @@ export default class PositionObserver {
         const updates: IntersectionObserverEntry[] = [];
         this.entries.forEach(
           ({ target, boundingClientRect: oldBoundingBox }: IntersectionObserverEntry): void => {
-            /* istanbul ignore if @preserve - a guard must be set when target has been removed */
+            // istanbul ignore if a guard must be set when target has been removed
             if (!(target instanceof Element) || !target.isConnected) return;
 
             void this._n(target as Element).then((ioEntry: IntersectionObserverEntry): void => {
-              /* istanbul ignore if @preserve - make sure to only count visible entries */
+              // istanbul ignore if make sure to only count visible entries
               if (!ioEntry.isIntersecting) return;
 
               const { left, top }: DOMRectReadOnly = ioEntry.boundingClientRect;
 
-              /* istanbul ignore else @preserve - only schedule entries that changed position */
+              // istanbul ignore else only schedule entries that changed position
               if (
                 oldBoundingBox.top !== top ||
                 oldBoundingBox.left !== left ||
@@ -233,7 +234,7 @@ export default class PositionObserver {
       const updates: IntersectionObserverEntry[] = await queue;
 
       // only execute the callback if position actually changed
-      /* istanbul ignore else @preserve */
+      // istanbul ignore else
       if (updates.length) this._c(updates, this);
 
       this._rc();

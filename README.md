@@ -12,9 +12,9 @@ This library is available on [npm](https://www.npmjs.com/package/@thednp/positio
 
 ```sh
 npm i @thednp/position-observer
-# or pnpm add @thednp/position-observer
-# or bun add @thednp/position-observer
-# or vp add @thednp/position-observer
+# pnpm add @thednp/position-observer
+# bun add @thednp/position-observer
+# or vp add @thednp/position-observer # Vite+
 ```
 
 ## Usage

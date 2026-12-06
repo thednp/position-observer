@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-06
+
+### Changed
+
+- Reworked the demo into an interactive playground with live tooltip positioning, sticky scroll-spy, custom root container tracking, and a shared observer inspector (`demo/index.html`, `demo/script.js`, `demo/theme.css`)
+- Added a sticky scroll-spy rail as an `<aside>` inside the demo section and expanded scroll-spy testing to eight observed sections
+- Fixed tooltip placement on first render, after restart, reset, and target visibility toggling: the demo now measures the visible tooltip box before calculating position
+- Tooltip is now hidden by default, appears when the demo Start control is clicked, and closes automatically when its target leaves the viewport
+- Tooltip auto-close uses a native viewport `IntersectionObserver` because `PositionObserver` callbacks only report intersecting entries
+- Improved demo accessibility: target/tooltip use `aria-describedby`, and `brand-bold` uses a high-contrast color on dark surfaces
+- Replaced the demo Bootstrap CDN dependency with custom lightweight CSS and removed obsolete `yarn`/`deno` install buttons
+- Build output no longer contains Istanbul coverage directives: added a narrow `stripCoverageDirectives()` Vite+ pack plugin (`vite.config.ts:10`, enabled at `vite.config.ts:68`) that removes `//` and `/* istanbul ignore ... */` comments from `src/index.ts` before bundling, while test and coverage behavior remains unchanged
+- Kept `outputOptions.comments.annotation` enabled so `@__PURE__`, `@__NO_SIDE_EFFECTS__`, and `@vite-ignore` annotations remain supported; source coverage is unaffected and remains at 100%
+- Removed `@preserve` from source coverage comments as an additional safeguard against Rolldown treating them as legal comments
+- Sourcemaps now omit original source content via `sourcemapExcludeSources`, preventing coverage directives from being copied into `dist/index.js.map`
+- Generated JSDoc now imports the package from npm rather than JSR, and uses a non-pinned `PositionObserver.version` example so future releases do not create stale docs
+- Release publishing is deterministic: `prepublishOnly` now runs checks, tests, and builds without silently updating dependencies during publish
+
+### Fixed
+
+- CI now uses matching Node 26 versions for `setup-node` and Vite+ setup, and no longer watches the removed `deno.json`
+- Cleaned formatting in `package.json` and CI path entries; `vp check` is clean again
+
 ## [1.2.0] - 2026-12-04
 
 ### Changed

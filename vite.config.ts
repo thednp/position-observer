@@ -1,6 +1,26 @@
 import { defineConfig } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
+/**
+ * Removes only Istanbul coverage directives from library source before bundling.
+ * This is build-time only: tests continue using the source-level directives.
+ * The filter is intentionally narrow and preserves legal, JSDoc, and annotation
+ * comments such as `@__PURE__`, `@__NO_SIDE_EFFECTS__`, and `@vite-ignore`.
+ */
+const stripCoverageDirectives = () => ({
+  name: "strip-coverage-directives",
+  transform(code: string, id: string) {
+    if (!id.endsWith("src/index.ts")) return null;
+
+    return {
+      code: code
+        .replace(/\/\* istanbul ignore[\s\S]*?\*\//g, "")
+        .replace(/\/\/ istanbul ignore[^\r\n]*/g, ""),
+      map: null,
+    };
+  },
+});
+
 export default defineConfig({
   staged: {
     "*": "vp check --fix",
@@ -45,6 +65,7 @@ export default defineConfig({
     ignorePatterns: ["dist/**", "docs/**", "demo/**", "test/**"],
   },
   pack: {
+    plugins: [stripCoverageDirectives()],
     exports: true,
     target: "esnext",
     entry: {
@@ -56,6 +77,14 @@ export default defineConfig({
     clean: true,
     sourcemap: true,
     globalName: "PositionObserver",
+    outputOptions: {
+      comments: {
+        legal: true,
+        jsdoc: true,
+        annotation: true,
+      },
+      sourcemapExcludeSources: true,
+    },
     deps: {
       // tsdown <0.23 compatibility: resolve external dependency subpaths.
       // Remove to preserve subpath imports as written (the new default).

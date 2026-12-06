@@ -1,5 +1,5 @@
 // package.json
-var version = "1.2.0";
+var version = "1.2.1";
 // src/index.ts
 /** Error prefix for all thrown errors. */
 const errorString = "PositionObserver Error";
@@ -16,7 +16,7 @@ const pkgVersion = version;
 *
 * @example
 * ```ts
-* import PositionObserver from "jsr:@thednp/position-observer";
+* import PositionObserver from "@thednp/position-observer";
 *
 * const target = document.getElementById("target")!;
 * const observer = new PositionObserver((entries) => {
@@ -42,7 +42,7 @@ var PositionObserver = class {
 	entries;
 	/**
 	* Current package version.
-	* @example `"1.1.5"`
+	* @example `PositionObserver.version` — the version currently published to npm
 	*/
 	static version = pkgVersion;
 	/** Tick id for the internal `requestAnimationFrame` loop. */
@@ -89,12 +89,9 @@ var PositionObserver = class {
 	*/
 	observe = (target) => {
 		if (!(target instanceof Element)) throw new Error(`${errorString}: ${String(target)} is not an instance of Element.`);
-		/* istanbul ignore else @preserve - a guard must be set */
 		if (!this._r.contains(target)) return;
 		this._n(target).then((ioEntry) => {
-			/* istanbul ignore else @preserve - don't allow duplicate entries */
 			if (ioEntry.boundingClientRect && !this.getEntry(target)) this.entries.set(target, ioEntry);
-			/* istanbul ignore else @preserve */
 			if (!this._t) this._t = requestAnimationFrame(this._rc);
 		});
 	};
@@ -105,7 +102,6 @@ var PositionObserver = class {
 	* @returns void
 	*/
 	unobserve = (target) => {
-		/* istanbul ignore else @preserve */
 		if (this.entries.has(target)) this.entries.delete(target);
 	};
 	/**
@@ -117,7 +113,6 @@ var PositionObserver = class {
 	* @returns void
 	*/
 	_rc = () => {
-		/* istanbul ignore if @preserve - a guard must be set */
 		if (!this.entries.size) {
 			this._t = 0;
 			return;
@@ -126,13 +121,10 @@ var PositionObserver = class {
 		const queue = new Promise((resolve) => {
 			const updates = [];
 			this.entries.forEach(({ target, boundingClientRect: oldBoundingBox }) => {
-				/* istanbul ignore if @preserve - a guard must be set when target has been removed */
 				if (!(target instanceof Element) || !target.isConnected) return;
 				this._n(target).then((ioEntry) => {
-					/* istanbul ignore if @preserve - make sure to only count visible entries */
 					if (!ioEntry.isIntersecting) return;
 					const { left, top } = ioEntry.boundingClientRect;
-					/* istanbul ignore else @preserve - only schedule entries that changed position */
 					if (oldBoundingBox.top !== top || oldBoundingBox.left !== left || this._w !== clientWidth || this._h !== clientHeight) {
 						this.entries.set(target, ioEntry);
 						updates.push(ioEntry);
@@ -145,7 +137,6 @@ var PositionObserver = class {
 		});
 		this._t = requestAnimationFrame(async () => {
 			const updates = await queue;
-			/* istanbul ignore else @preserve */
 			if (updates.length) this._c(updates, this);
 			this._rc();
 		});

@@ -12,9 +12,6 @@ catalogs:
     '@vitest/coverage-istanbul':
       specifier: 5.1.2
       version: 5.1.2
-    '@vitest/ui':
-      specifier: 5.1.2
-      version: 5.1.2
     vite-plus:
       specifier: 1.9.0
       version: 1.9.0
@@ -34,9 +31,6 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2))(playwright@1.65.2)(vitest@5.1.2)
       '@vitest/coverage-istanbul':
-        specifier: 'catalog:'
-        version: 5.1.2(vitest@5.1.2)
-      '@vitest/ui':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
       playwright:
@@ -929,8 +923,8 @@ packages:
   fflate@0.8.3:
     resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
 
-  flatted@3.5.1:
-    resolution: {integrity: sha512-qzp88St5qssOkS6hnWEvsFqE6SGoQtamMc6ghNo2s2idGn3rvHl/mdmLKQr5egZeVcqHfVCXtPoY+DP0flzPTg==}
+  flatted@3.6.1:
+    resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -1678,7 +1672,7 @@ snapshots:
     dependencies:
       '@vitest/utils': 5.1.2
       fflate: 0.8.3
-      flatted: 3.5.1
+      flatted: 3.6.1
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
@@ -1790,7 +1784,7 @@ snapshots:
 
   fflate@0.8.3: {}
 
-  flatted@3.5.1: {}
+  flatted@3.6.1: {}
 
   fsevents@2.3.3:
     optional: true

@@ -1,6 +1,6 @@
 {
   "name": "@thednp/position-observer",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "🏯 PositionObserver is a JavaScript tool that provides a way to asynchronously observe changes in the position of a target element within its viewport.",
   "keywords": [
     "intersection",
@@ -57,7 +57,7 @@
     "fix:ts": "vp lint --fix src",
     "format": "vp fmt src",
     "check:ts": "tsc --noEmit",
-    "prepublishOnly": "vp update --latest && vpr lint && vpr format && vpr build:all",
+    "prepublishOnly": "vp check && vpr test && vpr build:all",
     "prepare": "vp config"
   },
   "devDependencies": {

@@ -4,7 +4,7 @@
 
 - Repository: https://github.com/thednp/position-observer
 - Package: `@thednp/position-observer` — https://www.npmjs.com/package/@thednp/position-observer
-- Version: 1.2.0
+- Version: 1.2.1
 - License: MIT
 - Documentation/demo: https://thednp.github.io/position-observer/
 
@@ -20,7 +20,7 @@ Use cases include tooltips, popovers, floating UI, scroll-spy, and interfaces th
 npm i @thednp/position-observer
 # or pnpm add @thednp/position-observer
 # or bun add @thednp/position-observer
-# or vp add @thednp/position-observer
+# or vp add @thednp/position-observer # Vite+
 ```
 
 Import from npm in an application or bundler:
@@ -61,7 +61,7 @@ observer.observe(target); // Resume observation
 observer.disconnect();
 ```
 
-Demo: `demo/index.html` and `demo/script.js`.
+Interactive demo: `demo/index.html`, `demo/script.js`, and `demo/theme.css`.
 
 ## API
 
@@ -121,12 +121,13 @@ vpr build:all           # Library and documentation builds
 ```
 
 - Source: `src/index.ts` — one class, fully typed and JSDoc-documented.
-- Build: Vite+ pack (`vite.config.ts:44`), emitting ESM, `.d.ts`, and source maps.
+- Build: Vite+ pack (`vite.config.ts:67`), emitting ESM, `.d.ts`, and source maps. `stripCoverageDirectives()` (`vite.config.ts:10`) removes only `istanbul ignore` directives from library source before bundling; legal, JSDoc, and annotation comments remain supported.
 - Tests: Vitest 5 through Vite+, Playwright Chromium, Istanbul coverage (`vite.config.ts:8`).
 - Lint/format: Vite+ Oxlint/Oxfmt; `vp check` must pass without warnings.
 - Dependencies: Vite+ package management with pnpm workspace catalogs (`pnpm-workspace.yaml`).
 - Runtime dependencies: none.
 - Deno, standalone tsdown, and standalone Vitest configuration files were removed in v1.2.0.
+- Keep `outputOptions.comments.annotation` enabled; disabling it also removes `@__PURE__`, `@__NO_SIDE_EFFECTS__`, and `@vite-ignore` semantics. Remove coverage directives only through the narrow `stripCoverageDirectives()` build plugin.
 
 ## Notes for LLMs / Agents
 

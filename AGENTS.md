@@ -7,7 +7,7 @@ Guide for AI coding agents working in this repository.
 **PositionObserver** (`@thednp/position-observer`) is a lightweight TypeScript utility that replaces `scroll`/`resize` listeners. Built on `IntersectionObserver` and `requestAnimationFrame`, it asynchronously observes changes in a target element's viewport-relative `top`/`left` position and its root's `clientWidth`/`clientHeight`.
 
 - Repository: `thednp/position-observer`
-- Version: `1.2.0` (`package.json:3`)
+- Version: `1.2.1` (`package.json:3`)
 - License: MIT
 - Homepage: https://thednp.github.io/position-observer/
 - Published package: https://www.npmjs.com/package/@thednp/position-observer
@@ -16,7 +16,7 @@ Guide for AI coding agents working in this repository.
 
 - **Language:** TypeScript with strict checking, `ESNext`, and bundler resolution (`tsconfig.json`)
 - **Toolchain:** Vite+ (`vp`, `vpr`, `vpx`) for dependencies, development, builds, tests, linting, and formatting
-- **Build:** `vp pack`, configured in `vite.config.ts:44`; emits ESM, declarations, and source maps to `dist/`
+- **Build:** `vp pack`, configured in `vite.config.ts:67`; emits ESM, declarations, and source maps to `dist/`. `stripCoverageDirectives()` (`vite.config.ts:10`) removes only Istanbul coverage directives before bundling. Keep `outputOptions.comments.annotation` (`vite.config.ts:84`) enabled to preserve pure/import annotations
 - **Tests:** Vitest 5 through Vite+, Playwright, and headless Chromium (`vite.config.ts:8`)
 - **Coverage:** Istanbul (`vite.config.ts:16`)
 - **Lint/format:** Vite+ Oxlint and Oxfmt (`vite.config.ts:38`)
@@ -34,7 +34,7 @@ For consumers:
 npm i @thednp/position-observer
 # or pnpm add @thednp/position-observer
 # or bun add @thednp/position-observer
-# or vp add @thednp/position-observer
+# or vp add @thednp/position-observer # Vite+
 ```
 
 For repository development:
@@ -71,12 +71,12 @@ Use Vite+ commands for repository tasks rather than invoking `tsdown`, `vitest`,
 ```text
 src/index.ts            # Entire library: one PositionObserver class
 dist/                   # Generated library artifacts
-demo/                   # Vite demo and benchmark
+demo/                   # Vite interactive playground
 docs/                   # Generated GitHub Pages documentation
 test/
   index.test.ts         # Browser tests
   getMarkup.ts          # Test fixture markup
-  styleTip.ts           # Tooltip positioning helper used by tests/demo
+  styleTip.ts           # Tooltip positioning helper used by tests
   assets/               # Test styles
 experiments/            # Manual experiments; excluded from tsconfig
 vite.config.ts          # Vite+ build, test, lint, format, and staged-check config
@@ -113,7 +113,7 @@ Flow: `observe()` -> `_n()` for the initial rect -> `_rc()` frame loop -> fresh 
 - Exported types, classes, methods, and properties require JSDoc and explicit types.
 - Use native `instanceof Element` and `typeof` guards; there are no runtime helper dependencies.
 - Error messages use the `PositionObserver Error` prefix (`src/index.ts:45`).
-- Preserve `/* istanbul ignore ... @preserve */` comments; they are coverage directives.
+- Preserve source-level Istanbul coverage directives so tests and coverage stay accurate. Use `// istanbul ignore ...` or `/* istanbul ignore ... */`, but never add `@preserve` to them. `vite.config.ts` strips them from build output through a narrow build-only plugin; do not broaden that filter or disable `outputOptions.comments.annotation` to solve this problem.
 - Intentional fire-and-forget promises use the `void` operator (`src/index.ts:158` and `src/index.ts:204`).
 - Use Vite+ formatting and linting. Run `vp check` after edits.
 - Do not manually edit `dist/` or `docs/assets/`; regenerate them with the build scripts.
@@ -135,6 +135,78 @@ Flow: `observe()` -> `_n()` for the initial rect -> `_rc()` frame loop -> fresh 
 4. **Intersection options:** `rootMargin` and `threshold` affect only the `isIntersecting` gate, not position comparisons.
 5. **Visibility:** hidden targets can produce unstable bounding rectangles.
 
+## Publish Check
+
+Complete this checklist before committing a version bump, tagging a release, or publishing generated artifacts. A green local build is not sufficient by itself; verify the actual package, generated output, packaging metadata, workflows, and documentation.
+
+### Hard release gates
+
+1. **Generated JavaScript output has no coverage directives**
+   - Search all JavaScript files under `/dist`: there must be no `istanbul ignore` directives.
+   - Source coverage directives remain for tests and coverage reporting.
+   - Coverage removal must be build-time only and must not remove legal, JSDoc, `@__PURE__`, `@__NO_SIDE_EFFECTS__`, or `@vite-ignore` comments.
+   - Do not disable `outputOptions.comments.annotation` just to strip coverage comments.
+
+2. **Documentation matches the implementation**
+   - `README.md`, `AGENTS.md`, `llms.txt`, and any `wiki/` pages reflect the current API, options, commands, architecture, installation methods, and known issues.
+   - Version references in `AGENTS.md`, `llms.txt`, `package.json`, and `CHANGELOG.md` agree.
+   - `CHANGELOG.md` has a top-level entry for the release version and date describing user-facing changes.
+   - Current Markdown docs include installation instructions in this exact order:
+
+     ```sh
+     npm i @thednp/position-observer
+     # or pnpm add @thednp/position-observer
+     # or bun add @thednp/position-observer
+     # or vp add @thednp/position-observer # Vite+
+     ```
+
+3. **Package version and dependencies are intentional**
+   - `package.json` contains the intended release version bump.
+   - Dependencies, devDependencies, workspace catalog pins, and `pnpm-lock.yaml` are current or intentionally pinned.
+   - Updating dependencies is a separate reviewed change; `prepublishOnly` must not silently update dependencies as part of publishing.
+   - `files`, `types`, `exports`, and Vite+ `pack` entries remain consistent.
+   - The packaged tarball contains exactly the intended files.
+
+4. **Tests, checks, and coverage pass**
+   - `vp check` passes with no warnings or errors.
+   - `vpr test` passes in the configured browser mode.
+   - Coverage is 100% for statements, branches, functions, and lines.
+   - Playwright is installed before browser tests when required.
+
+5. **GitHub workflows are current and functional**
+   - CI and publish workflows use current setup actions and consistent Node/Vite+ versions.
+   - CI and publish workflows run the same meaningful checks against released code.
+   - Include `vpx playwright install` **only if Playwright is actually required by `package.json`**. It is required for this repository because browser tests depend on `playwright` and `@vitest/browser-playwright` in `devDependencies`; if those are removed, delete the Playwright install steps too.
+   - The publish workflow tests the exact tagged code before publishing.
+   - Workflows do not reference removed files, tools, or publish targets such as `deno.json`, Deno setup, or JSR publishing.
+   - No secrets are committed; required credentials come from GitHub Actions secrets.
+
+6. **No Deno tooling remains**
+   - No active `deno.json`, `deno.lock`, `scripts/update-deno.js`, Deno scripts, or Deno/JSR workflow steps remain in source, tests, configuration, or workflows.
+   - Check active paths for `deno fmt`, `deno lint`, `deno task`, `deno publish`, and `up:deno` usage. Historical `CHANGELOG.md` notes may mention removed Deno/JSR support, but active tooling must not use Deno.
+
+7. **Repository is release-ready**
+   - `dist/` and `docs/` have been rebuilt after the final source, documentation, and configuration changes.
+   - The working tree contains only intended release changes.
+   - Generated coverage output is not committed.
+   - Agents do not create tags, commits, or publications without explicit user approval.
+
+### Quick verification
+
+```sh
+vp check
+vpr test
+vpr build:all
+grep -RniE 'istanbul ignore' dist/**/*.js || true
+vp pm pack -- --dry-run --ignore-scripts
+
+# Must not return active Deno config/scripts/workflows.
+find . -maxdepth 2 \( -name 'deno.json' -o -name 'deno.lock' -o -name 'update-deno.js' \) -not -path './node_modules/*' -print
+grep -RniE 'deno (fmt|lint|publish|task)|up:deno' package.json vite.config.ts src test .github || true
+```
+
+If any check fails, stop and resolve the root cause before considering the release ready.
+
 ## Workflow for Agents
 
 1. Read `src/index.ts` before editing it.
@@ -144,6 +216,7 @@ Flow: `observe()` -> `_n()` for the initial rect -> `_rc()` frame loop -> fresh 
 5. Run `vpr build` after source changes when generated artifacts must be refreshed; use `vpr build:all` for releases or docs updates.
 6. Do not commit `coverage/`, `.nyc_output/`, `node_modules/`, or `.vitest/`.
 7. Keep `README.md`, `llms.txt`, and `CHANGELOG.md` synchronized with user-facing or tooling changes.
+8. Before proposing a release, complete every item in the [Publish Check](#publish-check) section.
 
 ## Useful References
 
