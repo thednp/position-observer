@@ -12,6 +12,9 @@ catalogs:
     '@vitest/coverage-istanbul':
       specifier: 5.1.2
       version: 5.1.2
+    '@vitest/ui':
+      specifier: 5.1.2
+      version: 5.1.2
     vite-plus:
       specifier: 1.9.0
       version: 1.9.0
@@ -31,6 +34,9 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2))(playwright@1.65.2)(vitest@5.1.2)
       '@vitest/coverage-istanbul':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
       playwright:
