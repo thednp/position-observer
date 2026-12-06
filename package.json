@@ -49,7 +49,6 @@
     "test:ui": "vpr pre-test && vp test --browser --ui --watch",
     "clean-coverage": "rm -rf coverage .nyc_output",
     "build": "vp pack",
-    "build_": "vp build",
     "build:all": "vpr build && vpr build:docs",
     "build:docs": "vp build demo --config demo/vite.config.ts",
     "lint": "vpr lint:ts",
