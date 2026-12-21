@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import getMarkup from "./getMarkup";
-import PositionObserver from "../src/index";
+import getMarkup from "./getMarkup.ts";
+import PositionObserver from "../src/index.ts";
 
 import "./assets/bootstrap.min.css";
 
-import styleTip from "./styleTip";
+import styleTip from "./styleTip.ts";
 
 describe("Offcanvas Class Tests", () => {
   const wrapper = document.createElement("div");

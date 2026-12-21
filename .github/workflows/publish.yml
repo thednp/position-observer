@@ -13,12 +13,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 26 # Or 'lts/*'
+        uses: actions/checkout@v7
 
       # Sets up Vite+, the Node.js runtime, the package manager and the
       # dependency cache; `vp install` runs as part of the setup.
@@ -29,11 +24,14 @@ jobs:
           cache: true
           run-install: '{"args":["--frozen-lockfile"]}'
 
-      - name: Install Playwright
-        run: vpx playwright install
+      - name: Check formatting, lint, and types
+        run: vp check
+
+      - name: Build
+        run: vp pack
 
       - name: Test
-        run: vpr test
+        run: vp test
 
       - name: Publish to npm
         run: vp pm publish --provenance --access public --no-git-checks # --access public for new/public packages

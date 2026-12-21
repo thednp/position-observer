@@ -1,7 +1,7 @@
-.nyc_output
-package-lock.json
 node_modules
+.nyc_output
 experiments
+TMP
 coverage
-test/__screenshots__
 .vitest/
+test/__screenshots__

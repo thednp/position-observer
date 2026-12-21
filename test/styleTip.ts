@@ -1,4 +1,4 @@
-import PositionObserver from "../src/index";
+import PositionObserver from "../src/index.ts";
 
 const tipClassPositions = {
   top: "top",

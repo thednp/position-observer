@@ -1,37 +1,38 @@
 name: ci
+
 on:
   push:
     branches:
       - main
     paths:
-      - src/**/*
-      - src/*
-      - test
+      - src/**
+      - test/**
       - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - tsconfig.json
+      - vite.config.ts
       - .github/workflows/ci.yml
-
   pull_request:
     branches:
       - main
     paths:
-      - src/**/*
-      - src/*
-      - test
+      - src/**
+      - test/**
       - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - tsconfig.json
+      - vite.config.ts
       - .github/workflows/ci.yml
 
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     name: Test on Node
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 26
+        uses: actions/checkout@v7
 
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.21.2
@@ -39,19 +40,11 @@ jobs:
           node-version: "26"
           cache: true
 
-      - name: Install Playwright
-        run: vpx playwright install
-
-      - name: Lint
-        run: vpr lint
+      - name: Check formatting, lint, and types
+        run: vp check
 
       - name: Build
-        run: vpr build
+        run: vp pack
 
       - name: Test
-        run: vpr test
-
-      - name: Upload coverage report on to coveralls.io...
-        uses: coverallsapp/github-action@master
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+        run: vp test

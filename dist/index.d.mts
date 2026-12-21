@@ -145,3 +145,4 @@ export default class PositionObserver {
    */
   disconnect: () => void;
 }
+//# sourceMappingURL=index.d.mts.map

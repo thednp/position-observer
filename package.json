@@ -23,49 +23,54 @@
   "source": "./src/index.ts",
   "files": [
     "dist",
-    "LICENSE",
     "README.md",
-    "CHANGELOG.md",
+    "LICENSE",
     "AGENTS.md",
+    "CLAUDE.md",
+    "CHANGELOG.md",
     "llms.txt",
     "package.json"
   ],
   "type": "module",
-  "types": "./dist/index.d.ts",
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
-    ".": "./dist/index.js",
-    "./package.json": "./package.json"
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
   },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
+    "prepare": "vp config",
     "pre-test": "vpr clean-coverage",
+    "clean-coverage": "rm -rf coverage .nyc_output",
+    "test": "vpr pre-test && vp test",
+    "test:watch": "vpr pre-test && vp test watch",
+    "test:ui": "vpr pre-test && vp test --browser --ui --watch",
+    "format": "vp fmt src test",
+    "lint": "vpr lint:types && vpr lint:ts",
+    "lint:ts": "vp lint src",
+    "fix:ts": "vp lint src --fix",
+    "build": "vp pack",
+    "prepublishOnly": "vp check && vpr test && vpr build:all",
     "dev": "vp dev --open ./demo/index.html --port 8577",
     "serve": "vp dev --open ./docs/index.html --port 8577",
-    "test": "vpr pre-test && vp test --browser.headless",
-    "test:watch": "vpr pre-test && vp test --browser.headless --watch",
-    "test:ui": "vpr pre-test && vp test --browser --ui --watch",
-    "clean-coverage": "rm -rf coverage .nyc_output",
-    "build": "vp pack",
     "build:all": "vpr build && vpr build:docs",
     "build:docs": "vp build demo --config demo/vite.config.ts",
-    "lint": "vpr lint:ts",
-    "lint:ts": "vp lint src",
-    "fix:ts": "vp lint --fix src",
-    "format": "vp fmt src",
-    "check:ts": "tsc --noEmit",
-    "prepublishOnly": "vp check && vpr test && vpr build:all",
-    "prepare": "vp config"
+    "check:ts": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
-    "@vitest/ui": "catalog:",
-    "playwright": "^1.65.2",
-    "typescript": "7.0.2",
+    "playwright": "^1.66.1",
+    "typescript": "7.1.0-beta",
     "vite-plus": "catalog:"
   }
 }
