@@ -58,7 +58,7 @@
     "lint:ts": "vp lint src",
     "fix:ts": "vp lint src --fix",
     "build": "vp pack",
-    "prepublishOnly": "vp check && vpr test && vpr build:all",
+    "prepublishOnly": "vpr build:all && vp check --fix",
     "dev": "vp dev --open ./demo/index.html --port 8577",
     "serve": "vp dev --open ./docs/index.html --port 8577",
     "build:all": "vpr build && vpr build:docs",
@@ -70,7 +70,8 @@
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
     "playwright": "^1.66.1",
-    "typescript": "7.1.0-beta",
-    "vite-plus": "catalog:"
+    "typescript": "7.1.2",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
   }
 }

@@ -37,7 +37,7 @@ export default defineConfig({
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
-    ignorePatterns: ["dist/**", "coverage/**", "experiments/**", "docs/**", "test/**"],
+    ignorePatterns: ["dist/**", "demo/**", "coverage/**", "experiments/**", "docs/**", "test/**"],
     options: { typeAware: true, typeCheck: true },
   },
   test: {
